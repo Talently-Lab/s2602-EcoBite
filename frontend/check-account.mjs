@@ -22,6 +22,14 @@ const originalFetch = globalThis.fetch;
 try {
   const api = await server.ssrLoadModule('/src/services/account.service.ts');
   const schemas = await server.ssrLoadModule('/src/schemas/account.schema.ts');
+  const { menuCategoryLabel, visibleMenuCategories } = await server.ssrLoadModule('/src/lib/menu-categories.ts');
+  const menuCategories = ['Bebida', 'Plato Principal', 'Postre', 'ADICIONAL'];
+  assert.equal(menuCategoryLabel(' ADICIONAL '), 'Adicional');
+  assert.equal(menuCategoryLabel('Plato Principal'), 'Plato principal');
+  assert.deepEqual(visibleMenuCategories(menuCategories, null), menuCategories);
+  assert.deepEqual(visibleMenuCategories(menuCategories, 'Plato Principal'), ['Plato Principal']);
+  assert.deepEqual(visibleMenuCategories(menuCategories, 'Postre'), ['Postre']);
+  assert.deepEqual(visibleMenuCategories([], null), []);
   const { useAuthStore } = await server.ssrLoadModule('/src/context/auth-store.ts');
   const serverAuthSnapshot = useAuthStore.getInitialState();
   const { createOrder } = await server.ssrLoadModule('/src/services/checkout.service.ts');
@@ -121,6 +129,14 @@ try {
     return markup;
   }
   const key = (...parts) => ['account', 'test-token', ...parts];
+  const restaurantMenu = await renderPage('RestaurantDetail', `/catalog/${id}`, '/catalog/:id', null, [[['restaurants', 'detail', id], {
+    id, name: 'Local de prueba', category: 'Comida casera', isEco: true, description: null, imageUrl: null, tag: null, zone,
+    products: menuCategories.map((category, index) => ({ id: `${id}-${index}`, name: `Producto ${index}`, category, price: 100, available: true })),
+  }]]);
+  assert.match(restaurantMenu, /aria-pressed="true"[^>]*>Todos/);
+  assert.match(restaurantMenu, />Adicional</);
+  assert.doesNotMatch(restaurantMenu, /ADICIONAL|href="#menu-category/);
+  for (let index = 0; index < menuCategories.length; index++) assert.match(restaurantMenu, new RegExp(`Producto ${index}`));
   const profilePage = await renderPage('Profile', '/profile', '/profile', 'CLIENTE', [[['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]]]);
   assert.match(profilePage, /Guardar perfil/);
   assert.match(profilePage, /Tu cuenta/);
