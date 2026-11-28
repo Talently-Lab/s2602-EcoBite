@@ -60,5 +60,5 @@ export const getAdminRequests = (token: string, page: number, status: z.infer<ty
 export const getAdminRequest = async (token: string, id: string) => (await accountRequest(`/admin/restaurant-requests/${encodeURIComponent(id)}`, z.object({ request: adminRequestSchema }), token)).request;
 export const reviewRequest = async (token: string, input: { id: string; action: "approve" | "reject" }) => {
   const action = z.enum(["approve", "reject"]).parse(input.action);
-  return (await accountRequest(`/admin/restaurant-requests/${encodeURIComponent(input.id)}/${action}`, z.object({ request: adminRequestSchema }), token, "POST")).request;
+  return (await accountRequest(`/admin/restaurant-requests/${encodeURIComponent(input.id)}/${action}`, z.object({ request: adminRequestSchema }), token, "POST", {})).request;
 };

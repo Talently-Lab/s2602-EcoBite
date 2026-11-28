@@ -49,6 +49,7 @@ try {
       assert.equal(url, `https://api.example.test/api${path}`);
       assert.equal(options.method, method);
       assert.equal(options.headers.Authorization, token ? `Bearer ${token}` : undefined);
+      if (method === 'POST' || method === 'PATCH') assert.equal(options.headers['Content-Type'], 'application/json');
       assert.deepEqual(options.body === undefined ? undefined : JSON.parse(options.body), body);
       return Response.json(response, { status });
     };
@@ -74,7 +75,7 @@ try {
   await expectRequest(() => api.getStats('test-token'), '/dashboard/stats', stats);
   await expectRequest(() => api.getAdminRequests('test-token', 2, 'TODAS'), '/admin/restaurant-requests?page=2&limit=20&status=TODAS', { data: [adminRequest], pagination: { ...pagination, page: 2 } });
   await expectRequest(() => api.getAdminRequest('test-token', id), `/admin/restaurant-requests/${id}`, { request: adminRequest });
-  for (const action of ['approve', 'reject']) await expectRequest(() => api.reviewRequest('test-token', { id, action }), `/admin/restaurant-requests/${id}/${action}`, { request: { ...adminRequest, status: action === 'approve' ? 'APROBADA' : 'RECHAZADA' } }, { method: 'POST' });
+  for (const action of ['approve', 'reject']) await expectRequest(() => api.reviewRequest('test-token', { id, action }), `/admin/restaurant-requests/${id}/${action}`, { request: { ...adminRequest, status: action === 'approve' ? 'APROBADA' : 'RECHAZADA' } }, { method: 'POST', body: {} });
   const cartItem = { ...item, restaurantId: id, restaurantName: 'Restaurante', price: 1, image: 'image.webp' };
   for (const status of [201, 200]) await expectRequest(() => createOrder({ items: [cartItem], destinationZoneId: id, deliveryAddress: ' Corrientes 1234 ' }, 'test-token'), '/orders', { order }, { method: 'POST', status, body: { restaurantId: id, destinationZoneId: id, deliveryAddress: 'Corrientes 1234', transportType: 'BICICLETA', items: [{ productId: id, quantity: 2 }] } });
   globalThis.fetch = async () => { throw new Error('Unexpected request'); };
