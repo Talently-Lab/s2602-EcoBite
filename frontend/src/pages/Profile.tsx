@@ -48,7 +48,7 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
 export default function Profile() {
   const session = useAuthStore((s) => s.session);
   const profile = useProfile();
-  return <MainLayout spacious className="[&>main]:min-h-svh">
+  return <MainLayout spacious>
     <section className="mx-auto max-w-5xl text-[#2c2c2a]">
       <h1 className="text-[28px] font-bold leading-tight sm:text-[32px]">Mi perfil</h1>
       <p className="mt-2 text-base leading-6 text-[#545454]">Tu cuenta y tus datos, en un solo lugar.</p>

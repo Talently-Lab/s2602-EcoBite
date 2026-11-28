@@ -115,6 +115,7 @@ try {
     for (const [key, data] of entries) client.setQueryData(key, data);
     const { default: Page } = await server.ssrLoadModule(`/src/pages/${file}.tsx`);
     const markup = renderToString(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [{ pathname: path, state }] }, React.createElement(Routes, null, React.createElement(Route, { path: route, element: React.createElement(Page) })))));
+    if (markup.includes('<footer')) assert.match(markup, /<main[^>]*class="[^"]*min-h-svh/);
     if (file === 'Voucher') assert.equal(client.getQueryCache().getAll().length, 0, 'Confirmation must not start GET queries');
     client.clear();
     return markup;
