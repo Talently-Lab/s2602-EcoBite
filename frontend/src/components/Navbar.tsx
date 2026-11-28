@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/context/cart-store";
 import { useAuthStore } from "@/context/auth-store";
+import { useProfile } from "@/hooks/useAuth";
 
 const navigationClass = "flex min-h-11 items-center gap-2 rounded-sm px-2 text-base font-bold text-white underline-offset-8 aria-[current=page]:underline hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 const menuItemClass = "block cursor-pointer px-5 py-2 text-center text-sm text-[#161616] outline-none hover:bg-black/10 data-highlighted:bg-black/10";
@@ -34,6 +35,7 @@ export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const session = useAuthStore((s) => s.session);
+  const profile = useProfile();
   const clearSession = useAuthStore((s) => s.clearSession);
   const signedIn = session !== null;
 
@@ -97,7 +99,15 @@ export const Navbar = () => {
           <li>
             <NavigationMenu label={<span className="flex items-center gap-2"><UserRound aria-hidden="true" className="size-6 shrink-0 xl:size-7" />Mi perfil</span>}>
               {signedIn ? (
-                <DropdownMenu.Item onClick={logout} className={cn(menuItemClass, "w-full")}>Cerrar sesión</DropdownMenu.Item>
+                <>
+                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/profile" onClick={closeMenu} />} className={menuItemClass}>Mi perfil</DropdownMenu.LinkItem>
+                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/orders" onClick={closeMenu} />} className={menuItemClass}>Mis pedidos</DropdownMenu.LinkItem>
+                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/my-impact" onClick={closeMenu} />} className={menuItemClass}>Mi impacto</DropdownMenu.LinkItem>
+                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/restaurant-request" onClick={closeMenu} />} className={menuItemClass}>Mi solicitud</DropdownMenu.LinkItem>
+                  {profile.data?.role === "RESTAURANTE_ADMIN" && <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/restaurant" onClick={closeMenu} />} className={menuItemClass}>Mi restaurante</DropdownMenu.LinkItem>}
+                  {profile.data?.role === "ADMIN_PLATAFORMA" && <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/admin" onClick={closeMenu} />} className={menuItemClass}>Administración</DropdownMenu.LinkItem>}
+                  <DropdownMenu.Item onClick={logout} className={cn(menuItemClass, "w-full")}>Cerrar sesión</DropdownMenu.Item>
+                </>
               ) : authLinks}
             </NavigationMenu>
           </li>
