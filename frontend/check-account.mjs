@@ -126,6 +126,18 @@ try {
   assert.match(profilePage, /Tus datos de entrega/);
   assert.match(profilePage, /cliente@example.test/);
   assert.doesNotMatch(profilePage, /Mis pedidos|Mi impacto|Mi solicitud|Actualizar datos|aria-label="Mi cuenta"/);
+  const { CheckoutSummary } = await server.ssrLoadModule('/src/components/CheckoutSummary.tsx');
+  const summaryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, gcTime: Infinity, retry: false } } });
+  const habitualZone = { id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d', name: 'Belgrano' };
+  summaryClient.setQueryData(['profile', id, 'test-token'], { ...profile, habitualZone });
+  summaryClient.setQueryData(['zones'], [{ ...zone, distanceKm: 1 }, { ...habitualZone, distanceKm: 2 }]);
+  const summary = renderToString(React.createElement(QueryClientProvider, { client: summaryClient }, React.createElement(CheckoutSummary, {
+    direccion: 'Corrientes 1234', destinationZoneId: id, metodoPago: 'paypal', onBack() {}, onPay() {},
+  })));
+  assert.match(summary, /Corrientes 1234/);
+  assert.match(summary, /Barrio<\/dt><dd[^>]*>Palermo<\/dd>/);
+  assert.doesNotMatch(summary, /Belgrano/);
+  summaryClient.clear();
   for (const file of ['src/router.tsx', 'src/components/Navbar.tsx', 'src/components/AccountPage.tsx', 'src/components/Footer.tsx']) {
     const source = await readFile(new URL(file, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /["']\/(?:orders(?:\/:id)?|my-impact|restaurant-request)["']/);

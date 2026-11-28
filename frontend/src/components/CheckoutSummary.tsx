@@ -150,12 +150,14 @@ export const CheckoutSummary = ({
         >
           Datos envío
         </h2>
-        <div className="mt-2 grid grid-cols-[84px_1fr] gap-x-3 gap-y-1 text-[11px]">
-          <span className="font-semibold text-[#2C2C2A]">Dirección</span>
-          <span className="text-[#1B1B1B]">
+        <dl className="mt-2 grid grid-cols-[84px_minmax(0,1fr)] gap-x-3 gap-y-1 text-[11px]">
+          <dt className="font-semibold text-[#2C2C2A]">Dirección</dt>
+          <dd className="break-words text-[#1B1B1B]">
             {direccion}
-          </span>
-        </div>
+          </dd>
+          <dt className="font-semibold text-[#2C2C2A]">Barrio</dt>
+          <dd className="break-words text-[#1B1B1B]">{destinationZone?.name ?? "No disponible"}</dd>
+        </dl>
       </section>
 
       <p className="mt-4 text-xs text-[#545454]">Entrega en bicicleta. Confirmar el pedido no realiza un cobro.</p>
