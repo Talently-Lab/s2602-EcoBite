@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Item } from "@/components/Item";
 import { useRestaurantById } from "@/hooks/useRestaurants";
 import { useCartStore } from "@/context/cart-store";
+import { menuCategoryLabel, visibleMenuCategories } from "@/lib/menu-categories";
 
 const categoryDescriptions: Record<string, string> = {
   "Bowls y ensaladas": "Color, frescura y buenos ingredientes en cada bocado.",
@@ -20,7 +21,7 @@ const categoryOrder = Object.keys(categoryDescriptions);
 const RestaurantDetail = () => {
   const { id } = useParams();
   const { restaurant, loading, error, refetch } = useRestaurantById(id ?? "");
-  const [activeCategory, setActiveCategory] = useState(0);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const items = useCartStore((s) => s.items);
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(
@@ -29,6 +30,7 @@ const RestaurantDetail = () => {
   const categories = Array.from(new Set(restaurant?.products.map((product) => product.category))).sort(
     (a, b) => (categoryOrder.indexOf(a) < 0 ? 99 : categoryOrder.indexOf(a)) - (categoryOrder.indexOf(b) < 0 ? 99 : categoryOrder.indexOf(b)),
   );
+  const selectedCategory = categories.includes(activeCategory ?? "") ? activeCategory : null;
 
   if (loading) return <MainLayout spacious><p role="status" className="py-16 text-[#545454]">Cargando restaurante…</p></MainLayout>;
   if (error || !restaurant) return (
@@ -73,23 +75,27 @@ const RestaurantDetail = () => {
         {categories.length > 0 ? (
           <>
             <nav aria-label="Categorías del menú" className="mt-3 flex gap-3 overflow-x-auto border-b border-[#b5b5b5] pb-3 sm:mt-8 sm:pb-8 max-sm:sticky max-sm:top-20 max-sm:z-30 max-sm:bg-white max-sm:pt-3">
-              {categories.map((category, index) => (
-                <a key={category} href={`#menu-category-${index}`} aria-current={activeCategory === index ? "location" : undefined} onClick={() => setActiveCategory(index)} className={cn("inline-flex min-h-11 shrink-0 items-center rounded-lg px-4 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00733d] sm:px-6", activeCategory === index ? "bg-[#009951] text-white" : "text-[#00733d] hover:bg-[#e6fdef]")}>
-                  {category}
-                </a>
+              {[null, ...categories].map((category) => (
+                <Button key={category ?? "all"} type="button" variant="ghost" aria-pressed={selectedCategory === category} aria-controls="restaurant-menu-products" onClick={() => setActiveCategory(category)} className={cn("h-auto min-h-11 shrink-0 rounded-lg px-4 py-3 text-sm font-bold sm:px-6", selectedCategory === category ? "bg-[#009951]! text-white!" : "bg-transparent! text-[#00733d]! hover:bg-[#e6fdef]!")}>
+                  {category === null ? "Todos" : menuCategoryLabel(category)}
+                </Button>
               ))}
             </nav>
-            {categories.map((category, index) => (
-              <section key={category} id={`menu-category-${index}`} aria-labelledby={`menu-heading-${index}`} className="mt-5 scroll-mt-44 sm:mt-8 sm:scroll-mt-36">
-                <h3 id={`menu-heading-${index}`} className="text-lg font-bold text-[#2c2c2a] sm:text-2xl">{category}</h3>
+            <div id="restaurant-menu-products">
+            <p role="status" className="sr-only">{selectedCategory === null ? "Mostrando todas las categorías" : `Mostrando ${menuCategoryLabel(selectedCategory)}`}</p>
+            {visibleMenuCategories(categories, selectedCategory).map((category) => {
+              const index = categories.indexOf(category);
+              return <section key={category} aria-labelledby={`menu-heading-${index}`} className="mt-5 sm:mt-8">
+                <h3 id={`menu-heading-${index}`} className="text-lg font-bold text-[#2c2c2a] sm:text-2xl">{menuCategoryLabel(category)}</h3>
                 {categoryDescriptions[category] && <p className="mt-2 text-sm text-[#6b6b6b]">{categoryDescriptions[category]}</p>}
                 <div className={cn("mt-3 grid grid-cols-1 gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-5", index === 0 && "lg:grid-cols-4")}>
                   {restaurant.products.filter((product) => product.category === category).map((product) => (
                     <Item key={product.id} {...product} restaurantId={restaurant.id} restaurantName={restaurant.name} layout={index === 0 ? "vertical" : "horizontal"} />
                   ))}
                 </div>
-              </section>
-            ))}
+              </section>;
+            })}
+            </div>
           </>
         ) : <p className="mt-8 text-[#545454]">Este restaurante todavía no tiene platos disponibles.</p>}
       </section>

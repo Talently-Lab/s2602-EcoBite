@@ -26,8 +26,7 @@ export function AccountPage({ title, roles, children }: { title: string; roles?:
           <QueryFeedback query={profile} />
           {profile.data && !profile.isError && <>
             <nav aria-label="Mi cuenta" className="flex flex-wrap gap-3 text-sm font-semibold text-[#00733d] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:rounded [&_a]:px-2 [&_a]:underline-offset-4 [&_a:hover]:underline [&_a[aria-current]]:underline">
-              <NavLink to="/orders">Mis pedidos</NavLink><NavLink to="/my-impact">Mi impacto</NavLink><NavLink to="/profile">Mi perfil</NavLink>
-              <NavLink to="/restaurant-request">Mi solicitud</NavLink>
+              <NavLink to="/profile">Mi perfil</NavLink>
               {role === "RESTAURANTE_ADMIN" && <NavLink to="/restaurant">Mi restaurante</NavLink>}
               {role === "ADMIN_PLATAFORMA" && <NavLink to="/admin">Administración</NavLink>}
               <Button type="button" variant="outline" disabled={profile.isFetching} onClick={() => {

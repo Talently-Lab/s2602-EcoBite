@@ -101,9 +101,6 @@ export const Navbar = () => {
               {signedIn ? (
                 <>
                   <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/profile" onClick={closeMenu} />} className={menuItemClass}>Mi perfil</DropdownMenu.LinkItem>
-                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/orders" onClick={closeMenu} />} className={menuItemClass}>Mis pedidos</DropdownMenu.LinkItem>
-                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/my-impact" onClick={closeMenu} />} className={menuItemClass}>Mi impacto</DropdownMenu.LinkItem>
-                  <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/restaurant-request" onClick={closeMenu} />} className={menuItemClass}>Mi solicitud</DropdownMenu.LinkItem>
                   {profile.data?.role === "RESTAURANTE_ADMIN" && <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/restaurant" onClick={closeMenu} />} className={menuItemClass}>Mi restaurante</DropdownMenu.LinkItem>}
                   {profile.data?.role === "ADMIN_PLATAFORMA" && <DropdownMenu.LinkItem closeOnClick render={<NavLink to="/admin" onClick={closeMenu} />} className={menuItemClass}>Administración</DropdownMenu.LinkItem>}
                   <DropdownMenu.Item onClick={logout} className={cn(menuItemClass, "w-full")}>Cerrar sesión</DropdownMenu.Item>

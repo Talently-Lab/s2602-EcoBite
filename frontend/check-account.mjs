@@ -1,6 +1,7 @@
 // Self-check with the installed Vite loader; no database, network requests or credentials.
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
@@ -21,6 +22,14 @@ const originalFetch = globalThis.fetch;
 try {
   const api = await server.ssrLoadModule('/src/services/account.service.ts');
   const schemas = await server.ssrLoadModule('/src/schemas/account.schema.ts');
+  const { menuCategoryLabel, visibleMenuCategories } = await server.ssrLoadModule('/src/lib/menu-categories.ts');
+  const menuCategories = ['Bebida', 'Plato Principal', 'Postre', 'ADICIONAL'];
+  assert.equal(menuCategoryLabel(' ADICIONAL '), 'Adicional');
+  assert.equal(menuCategoryLabel('Plato Principal'), 'Plato principal');
+  assert.deepEqual(visibleMenuCategories(menuCategories, null), menuCategories);
+  assert.deepEqual(visibleMenuCategories(menuCategories, 'Plato Principal'), ['Plato Principal']);
+  assert.deepEqual(visibleMenuCategories(menuCategories, 'Postre'), ['Postre']);
+  assert.deepEqual(visibleMenuCategories([], null), []);
   const { useAuthStore } = await server.ssrLoadModule('/src/context/auth-store.ts');
   const serverAuthSnapshot = useAuthStore.getInitialState();
   const { createOrder } = await server.ssrLoadModule('/src/services/checkout.service.ts');
@@ -49,6 +58,7 @@ try {
       assert.equal(url, `https://api.example.test/api${path}`);
       assert.equal(options.method, method);
       assert.equal(options.headers.Authorization, token ? `Bearer ${token}` : undefined);
+      if (method === 'POST' || method === 'PATCH') assert.equal(options.headers['Content-Type'], 'application/json');
       assert.deepEqual(options.body === undefined ? undefined : JSON.parse(options.body), body);
       return Response.json(response, { status });
     };
@@ -74,7 +84,7 @@ try {
   await expectRequest(() => api.getStats('test-token'), '/dashboard/stats', stats);
   await expectRequest(() => api.getAdminRequests('test-token', 2, 'TODAS'), '/admin/restaurant-requests?page=2&limit=20&status=TODAS', { data: [adminRequest], pagination: { ...pagination, page: 2 } });
   await expectRequest(() => api.getAdminRequest('test-token', id), `/admin/restaurant-requests/${id}`, { request: adminRequest });
-  for (const action of ['approve', 'reject']) await expectRequest(() => api.reviewRequest('test-token', { id, action }), `/admin/restaurant-requests/${id}/${action}`, { request: { ...adminRequest, status: action === 'approve' ? 'APROBADA' : 'RECHAZADA' } }, { method: 'POST' });
+  for (const action of ['approve', 'reject']) await expectRequest(() => api.reviewRequest('test-token', { id, action }), `/admin/restaurant-requests/${id}/${action}`, { request: { ...adminRequest, status: action === 'approve' ? 'APROBADA' : 'RECHAZADA' } }, { method: 'POST', body: {} });
   const cartItem = { ...item, restaurantId: id, restaurantName: 'Restaurante', price: 1, image: 'image.webp' };
   for (const status of [201, 200]) await expectRequest(() => createOrder({ items: [cartItem], destinationZoneId: id, deliveryAddress: ' Corrientes 1234 ' }, 'test-token'), '/orders', { order }, { method: 'POST', status, body: { restaurantId: id, destinationZoneId: id, deliveryAddress: 'Corrientes 1234', transportType: 'BICICLETA', items: [{ productId: id, quantity: 2 }] } });
   globalThis.fetch = async () => { throw new Error('Unexpected request'); };
@@ -103,7 +113,7 @@ try {
   assert.equal(useAuthStore.getState().session, null);
 
   let screens = 0;
-  async function renderPage(file, path, route, role, entries = []) {
+  async function renderPage(file, path, route, role, entries = [], state) {
     screens++;
     if (role) login(role); else useAuthStore.getState().clearSession();
     // Zustand's server snapshot must reflect the simulated session in this check.
@@ -112,20 +122,47 @@ try {
     if (role) client.setQueryData(['profile', id, 'test-token'], { ...profile, role });
     for (const [key, data] of entries) client.setQueryData(key, data);
     const { default: Page } = await server.ssrLoadModule(`/src/pages/${file}.tsx`);
-    const markup = renderToString(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(Routes, null, React.createElement(Route, { path: route, element: React.createElement(Page) })))));
+    const markup = renderToString(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [{ pathname: path, state }] }, React.createElement(Routes, null, React.createElement(Route, { path: route, element: React.createElement(Page) })))));
+    if (markup.includes('<footer')) assert.match(markup, /<main[^>]*class="[^"]*min-h-svh/);
+    if (file === 'Voucher') assert.equal(client.getQueryCache().getAll().length, 0, 'Confirmation must not start GET queries');
     client.clear();
     return markup;
   }
   const key = (...parts) => ['account', 'test-token', ...parts];
-  assert.match(await renderPage('Orders', '/orders', '/orders', 'CLIENTE', [[key('orders', 1), { data: [order], pagination }]]), /Ver pedido/);
-  assert.match(await renderPage('OrderDetail', `/orders/${id}`, '/orders/:id', 'CLIENTE', [[key('order', id), order]]), /Corrientes 1234/);
-  assert.match(await renderPage('MyImpact', '/my-impact', '/my-impact', 'CLIENTE', [[key('impact'), impact]]), /pedidos completados/);
-  assert.match(await renderPage('Profile', '/profile', '/profile', 'CLIENTE', [[['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]]]), /Guardar perfil/);
-  assert.match(await renderPage('RestaurantRequest', '/restaurant-request', '/restaurant-request', 'CLIENTE', [[key('own-request'), null], [['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]], [['restaurant-categories'], categories]]), /Enviar solicitud/);
+  const restaurantMenu = await renderPage('RestaurantDetail', `/catalog/${id}`, '/catalog/:id', null, [[['restaurants', 'detail', id], {
+    id, name: 'Local de prueba', category: 'Comida casera', isEco: true, description: null, imageUrl: null, tag: null, zone,
+    products: menuCategories.map((category, index) => ({ id: `${id}-${index}`, name: `Producto ${index}`, category, price: 100, available: true })),
+  }]]);
+  assert.match(restaurantMenu, /aria-pressed="true"[^>]*>Todos/);
+  assert.match(restaurantMenu, />Adicional</);
+  assert.doesNotMatch(restaurantMenu, /ADICIONAL|href="#menu-category/);
+  for (let index = 0; index < menuCategories.length; index++) assert.match(restaurantMenu, new RegExp(`Producto ${index}`));
+  const profilePage = await renderPage('Profile', '/profile', '/profile', 'CLIENTE', [[['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]]]);
+  assert.match(profilePage, /Guardar perfil/);
+  assert.match(profilePage, /Tu cuenta/);
+  assert.match(profilePage, /Tus datos de entrega/);
+  assert.match(profilePage, /cliente@example.test/);
+  assert.doesNotMatch(profilePage, /Mis pedidos|Mi impacto|Mi solicitud|Actualizar datos|aria-label="Mi cuenta"/);
+  const { CheckoutSummary } = await server.ssrLoadModule('/src/components/CheckoutSummary.tsx');
+  const summaryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, gcTime: Infinity, retry: false } } });
+  const habitualZone = { id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d', name: 'Belgrano' };
+  summaryClient.setQueryData(['profile', id, 'test-token'], { ...profile, habitualZone });
+  summaryClient.setQueryData(['zones'], [{ ...zone, distanceKm: 1 }, { ...habitualZone, distanceKm: 2 }]);
+  const summary = renderToString(React.createElement(QueryClientProvider, { client: summaryClient }, React.createElement(CheckoutSummary, {
+    direccion: 'Corrientes 1234', destinationZoneId: id, metodoPago: 'paypal', onBack() {}, onPay() {},
+  })));
+  assert.match(summary, /Corrientes 1234/);
+  assert.match(summary, /Barrio<\/dt><dd[^>]*>Palermo<\/dd>/);
+  assert.doesNotMatch(summary, /Belgrano/);
+  summaryClient.clear();
+  for (const file of ['src/router.tsx', 'src/components/Navbar.tsx', 'src/components/AccountPage.tsx', 'src/components/Footer.tsx']) {
+    const source = await readFile(new URL(file, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /["']\/(?:orders(?:\/:id)?|my-impact|restaurant-request)["']/);
+  }
   const denied = await renderPage('RestaurantPanel', '/restaurant', '/restaurant', 'CLIENTE');
   assert.match(denied, /no tiene acceso/); assert.doesNotMatch(denied, /RESTO_PRIVADO|Crear producto/);
   assert.match(await renderPage('Admin', '/admin', '/admin', 'CLIENTE'), /no tiene acceso/);
-  assert.match(await renderPage('Orders', '/orders', '/orders', null), /Iniciar sesión/);
+  assert.match(await renderPage('Profile', '/profile', '/profile', null), /Iniciar sesión/);
   const inactive = await renderPage('RestaurantPanel', '/restaurant', '/restaurant', 'RESTAURANTE_ADMIN', [[key('restaurant'), { ...ownRestaurant, active: false }]]);
   assert.match(inactive, /Restaurante inactivo/); assert.doesNotMatch(inactive, /Crear producto/);
   assert.match(await renderPage('RestaurantPanel', '/restaurant', '/restaurant', 'RESTAURANTE_ADMIN', [[key('restaurant'), ownRestaurant], [key('restaurant-orders', 1), { data: [restaurantOrder], pagination }], [key('products', 1), { data: [product], pagination }], [['packagings'], [packaging]]]), /Crear producto/);
@@ -133,7 +170,16 @@ try {
   assert.match(await renderPage('AdminRequestDetail', `/admin/restaurant-requests/${id}`, '/admin/restaurant-requests/:id', 'ADMIN_PLATAFORMA', [[key('request', id), adminRequest]]), /Rechazar/);
   const reviewed = await renderPage('AdminRequestDetail', `/admin/restaurant-requests/${id}`, '/admin/restaurant-requests/:id', 'ADMIN_PLATAFORMA', [[key('request', id), { ...adminRequest, status: 'APROBADA' }]]);
   assert.doesNotMatch(reviewed, />Rechazar</);
-  assert.match(await renderPage('Voucher', `/voucher/${id}`, '/voucher/:id', 'CLIENTE', [[key('order', id), order]]), /Pedido registrado/);
+  const confirmation = await renderPage('Voucher', `/voucher/${id}`, '/voucher/:id', null, [], order);
+  assert.match(confirmation, /Pedido registrado/);
+  assert.match(confirmation, /En preparación/);
+  assert.match(confirmation, /0,08/);
+  assert.doesNotMatch(confirmation, /Mi cuenta|Actualizar datos|Ver detalle del pedido|<header|<footer/);
+  for (const state of [undefined, {}, { ...order, id: 'other-order' }]) {
+    const missing = await renderPage('Voucher', `/voucher/${id}`, '/voucher/:id', null, [], state);
+    assert.match(missing, /No hay datos de confirmación/);
+    assert.doesNotMatch(missing, /Pedido registrado/);
+  }
   console.log(`OK: ${requests} solicitudes simuladas; contratos, JWT, paginación, payloads mínimos, validaciones, errores, sesión y ${screens} escenarios de pantallas/permisos.`);
 } finally {
   globalThis.fetch = originalFetch;
