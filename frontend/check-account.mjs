@@ -104,7 +104,7 @@ try {
   assert.equal(useAuthStore.getState().session, null);
 
   let screens = 0;
-  async function renderPage(file, path, route, role, entries = []) {
+  async function renderPage(file, path, route, role, entries = [], state) {
     screens++;
     if (role) login(role); else useAuthStore.getState().clearSession();
     // Zustand's server snapshot must reflect the simulated session in this check.
@@ -113,7 +113,8 @@ try {
     if (role) client.setQueryData(['profile', id, 'test-token'], { ...profile, role });
     for (const [key, data] of entries) client.setQueryData(key, data);
     const { default: Page } = await server.ssrLoadModule(`/src/pages/${file}.tsx`);
-    const markup = renderToString(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(Routes, null, React.createElement(Route, { path: route, element: React.createElement(Page) })))));
+    const markup = renderToString(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [{ pathname: path, state }] }, React.createElement(Routes, null, React.createElement(Route, { path: route, element: React.createElement(Page) })))));
+    if (file === 'Voucher') assert.equal(client.getQueryCache().getAll().length, 0, 'Confirmation must not start GET queries');
     client.clear();
     return markup;
   }
@@ -134,7 +135,16 @@ try {
   assert.match(await renderPage('AdminRequestDetail', `/admin/restaurant-requests/${id}`, '/admin/restaurant-requests/:id', 'ADMIN_PLATAFORMA', [[key('request', id), adminRequest]]), /Rechazar/);
   const reviewed = await renderPage('AdminRequestDetail', `/admin/restaurant-requests/${id}`, '/admin/restaurant-requests/:id', 'ADMIN_PLATAFORMA', [[key('request', id), { ...adminRequest, status: 'APROBADA' }]]);
   assert.doesNotMatch(reviewed, />Rechazar</);
-  assert.match(await renderPage('Voucher', `/voucher/${id}`, '/voucher/:id', 'CLIENTE', [[key('order', id), order]]), /Pedido registrado/);
+  const confirmation = await renderPage('Voucher', `/voucher/${id}`, '/voucher/:id', null, [], order);
+  assert.match(confirmation, /Pedido registrado/);
+  assert.match(confirmation, /En preparación/);
+  assert.match(confirmation, /0,08/);
+  assert.doesNotMatch(confirmation, /Mi cuenta|Actualizar datos|Ver detalle del pedido|<header|<footer/);
+  for (const state of [undefined, {}, { ...order, id: 'other-order' }]) {
+    const missing = await renderPage('Voucher', `/voucher/${id}`, '/voucher/:id', null, [], state);
+    assert.match(missing, /No hay datos de confirmación/);
+    assert.doesNotMatch(missing, /Pedido registrado/);
+  }
   console.log(`OK: ${requests} solicitudes simuladas; contratos, JWT, paginación, payloads mínimos, validaciones, errores, sesión y ${screens} escenarios de pantallas/permisos.`);
 } finally {
   globalThis.fetch = originalFetch;
