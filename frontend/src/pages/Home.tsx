@@ -1,4 +1,4 @@
-import { Bike, Leaf } from "lucide-react";
+import { Bike, Leaf, MapPin, Motorbike } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/pages/layout/MainLayout";
@@ -38,12 +38,10 @@ const Home = () => {
       <section className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,460fr)_minmax(0,690fr)] lg:gap-[50px]">
         <div className="flex w-full flex-col items-start">
           <h1 className="text-[28px] font-normal leading-[1.2] sm:text-[32px] text-[#2C2C2A]">
-            Pedí comida.
-            <br />
-            Generá menos impacto.
+            Comé rico y cuidá el planeta en cada pedido
           </h1>
           <p className="mt-4 max-w-[460px] text-lg leading-6 text-[#545454] sm:text-xl">
-            Disfrutá platos ricos de restaurantes comprometidos con el ambiente. Elegí opciones sustentables y sumate al cambio.
+            Restaurantes de tu barrio con envases sustentables. Además, te mostramos el CO₂ que ahorrás.
           </p>
           <Button
             type="button"
@@ -129,81 +127,54 @@ const Home = () => {
         )}
       </section>
 
-      <section aria-labelledby="impact-method-title" className="mt-16 text-black">
-        <h2 id="impact-method-title" className="text-[28px] font-normal leading-[1.2] sm:text-[32px]">
-          ¿Cómo medimos tu impacto?
+      <section aria-labelledby="impact-method-title" className="mt-16 text-[#2C2C2A]">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#e6fdef] px-3 py-1.5 text-xs font-bold text-[#00733d]">
+          <Leaf className="size-4" aria-hidden="true" />Nuestro impacto
+        </span>
+        <h2 id="impact-method-title" className="max-w-2xl text-[28px] font-bold leading-[1.2] sm:text-[32px]">
+          ¿Cómo calculamos tu ahorro de CO₂?
         </h2>
-        <p className="text-lg font-bold leading-6 text-[#545454] sm:text-xl">
-          Estimaciones de referencia pensadas para esta etapa y se van refinando a medida que sumamos mediciones reales
+        <p className="mt-4 max-w-3xl text-base leading-6 text-[#545454]">
+          Estimamos las emisiones que evitamos frente a un envío tradicional en moto, usando una fórmula simple y transparente:
         </p>
-
-        <div className="mt-6 grid divide-y divide-[#b5b5b5] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="flex min-h-[234px] flex-col items-center justify-center px-6 py-8 text-center">
-            <h3 className="max-w-72 text-xl font-bold leading-6">
-              Comparamos los materiales ecobite vs el envase tradicional
-            </h3>
-            <p className="mt-5 max-w-72 text-sm leading-4">
-              Identificamos cuánto plástico o telgopor hubiera usado un envío convencional.
-            </p>
+        <div className="mt-8 overflow-hidden rounded-2xl border border-[#E8E8E8] bg-white shadow-sm">
+          <img
+            src="/images/sustainable-delivery-route.png"
+            alt="Ilustración de un reparto en bicicleta entre el restaurante y el destino"
+            width={2400}
+            height={496}
+            loading="lazy"
+            className="h-auto w-full"
+          />
+          <div className="grid divide-y divide-[#E8E8E8] md:grid-cols-2 md:divide-x md:divide-y-0">
+            <div className="p-6 sm:p-8">
+              <span className="mb-4 grid size-9 place-items-center rounded-full bg-[#04E762] text-[#003D29]">
+                <MapPin className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="text-xl font-bold leading-6">Distancia estimada</h3>
+              <p className="mt-3 text-sm leading-6 text-[#545454]">
+                Calculamos los kilómetros en línea recta entre el centro de la zona del restaurante y tu zona de entrega.
+              </p>
+            </div>
+            <div className="p-6 sm:p-8">
+              <span className="mb-4 grid size-9 place-items-center rounded-full bg-[#04E762] text-[#003D29]">
+                <Motorbike className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="text-xl font-bold leading-6">Factor de emisión</h3>
+              <p className="mt-3 text-sm leading-6 text-[#545454]">
+                Una moto de reparto estándar emite cerca de 80g de CO₂ por km (basado en su consumo promedio de combustible y el factor de emisión correspondiente).
+              </p>
+            </div>
           </div>
-          <div className="flex min-h-[234px] flex-col items-center justify-center px-6 py-8 text-center">
-            <h3 className="max-w-72 text-xl font-bold leading-6">
-              Contabilizamos el plástico evitado:
-            </h3>
-            <p className="mt-5 max-w-72 text-sm leading-4">
-              Reemplazamos esos materiales por opciones compostables o recicladas (como cartón kraft o bagazo de caña) para llegar a <strong>0 g</strong> de plástico por envase.
-            </p>
-          </div>
-          <div className="flex min-h-[234px] flex-col items-center justify-center px-6 py-8 text-center">
-            <h3 className="max-w-72 text-xl font-bold leading-6">
-              Convertimos ese ahorro a su CO2 estimado:
-            </h3>
-            <p className="mt-5 max-w-72 text-sm leading-4 text-[#545454]">
-              Convertimos el total de gramos de plástico evitados en tus pedidos en un estimado de las emisiones de CO2 que ahorraste.
-            </p>
-          </div>
+          <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[#E8E8E8] bg-[#e6fdef] px-6 py-6 text-center text-base font-bold leading-6 text-[#003D29] sm:text-lg">
+            <span>Distancia estimada</span>
+            <span>× 80g de CO₂</span>
+            <span>= Tu ahorro por pedido</span>
+          </p>
         </div>
-
-        <img
-          src="/images/sustainable-packaging-delivery.png"
-          alt="Preparación de un pedido con envases sustentables para su entrega"
-          width={2400}
-          height={496}
-          loading="lazy"
-          className="mt-14 h-auto w-full rounded-2xl"
-        />
-      </section>
-
-      <section aria-labelledby="delivery-impact-title" className="mt-20 text-black">
-        <img
-          src="/images/sustainable-delivery-route.png"
-          alt="Ilustración del seguimiento de un pedido en bicicleta desde el restaurante hasta su destino, con una llegada estimada de 15 minutos"
-          width={2400}
-          height={496}
-          loading="lazy"
-          className="h-auto w-full rounded-2xl"
-        />
-        <h2 id="delivery-impact-title" className="mt-10 text-[28px] font-normal leading-[1.2] text-[#545454] sm:text-[32px]">
-          ¿Cómo calculamos el CO2 ahorrado y tu acumulado?
-        </h2>
-        <p className="text-lg font-bold leading-6 text-[#545454] sm:text-xl">
-          Cada pedido repartido sin emisiones suma un ahorro real para el ambiente.
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-[#545454]">
+          Nota: Es un cálculo estimado que nos ayuda a visualizar juntos el impacto positivo de cada entrega.
         </p>
-
-        <div className="mx-auto mt-9 grid max-w-[680px] divide-y divide-[#b5b5b5] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          <div className="px-6 py-12 text-center">
-            <h3 className="text-xl font-bold leading-6">Por pedido</h3>
-            <p className="mt-5 text-sm leading-4">
-              Estimamos el CO2 que ahorrás en cada pedido activo o completado según la distancia entre barrios (0,5 km en el mismo barrio), comparando nuestras entregas en bici o vehículo eléctrico frente a una moto a nafta.
-            </p>
-          </div>
-          <div className="px-6 py-12 text-center">
-            <h3 className="text-xl font-bold leading-6">Tu acumulado</h3>
-            <p className="mt-5 text-sm leading-4">
-              Es la suma en kilos de CO2 de todos tus pedidos en preparación o completados. Los pedidos cancelados no suman.
-            </p>
-          </div>
-        </div>
       </section>
     </MainLayout>
   );

@@ -1,10 +1,27 @@
 import { z } from "zod";
+import type { CartItem } from "@/types/cart";
+import { voucherSchema } from "@/schemas/voucher.schema";
+import { accountRequest } from "@/services/account.service";
 
-const API_URL = import.meta.env.VITE_API_URL;
 const zonesSchema = z.array(z.object({ id: z.uuid(), name: z.string(), distanceKm: z.number().finite().nonnegative() }));
 
-export const getDeliveryZones = async () => {
-  const response = await fetch(`${API_URL}/zones`);
-  if (!response.ok) throw new Error("No pudimos cargar los barrios de entrega.");
-  return zonesSchema.parse(await response.json());
+export const getDeliveryZones = () => accountRequest("/zones", zonesSchema);
+
+export const createOrder = async (
+  input: { destinationZoneId: string; deliveryAddress: string; items: CartItem[] },
+  accessToken?: string,
+) => {
+  if (!accessToken) throw new Error("Iniciá sesión para confirmar tu pedido.");
+  const restaurantId = input.items[0]?.restaurantId;
+  if (!restaurantId) throw new Error("Agregá productos de un restaurante para confirmar tu pedido.");
+  if (input.items.some((item) => item.restaurantId !== restaurantId)) {
+    throw new Error("Cada pedido debe ser de un solo restaurante. Revisá los productos de tu carrito.");
+  }
+  return (await accountRequest("/orders", z.object({ order: voucherSchema }), accessToken, "POST", {
+    restaurantId,
+    destinationZoneId: input.destinationZoneId,
+    deliveryAddress: input.deliveryAddress.trim(),
+    transportType: "BICICLETA",
+    items: input.items.map(({ productId, quantity }) => ({ productId, quantity })),
+  })).order;
 };

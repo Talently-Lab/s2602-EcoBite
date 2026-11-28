@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/context/cart-store";
 import { useAuthStore } from "@/context/auth-store";
 import { useProfile } from "@/hooks/useAuth";
-import { useDeliveryZones } from "@/hooks/useCheckout";
+import { useCreateOrder, useDeliveryZones } from "@/hooks/useCheckout";
 import type { VoucherData } from "@/schemas/voucher.schema";
 
 const PAYMENT_LABELS: Record<string, string> = {
@@ -23,22 +23,22 @@ const formatPrice = (amount: number) =>
 
 type CheckoutSummaryProps = {
   direccion: string;
-  celular: string;
   metodoPago?: string | null;
   destinationZoneId: string;
   onBack: () => void;
-  onPay?: (receipt: VoucherData) => void;
+  onPay: (order: VoucherData) => void;
 };
 
 export const CheckoutSummary = ({
   direccion,
-  celular,
   metodoPago,
   destinationZoneId,
   onBack,
   onPay,
 }: CheckoutSummaryProps) => {
   const items = useCartStore((s) => s.items);
+  const clearCart = useCartStore((s) => s.clear);
+  const createOrder = useCreateOrder();
   const sessionName = useAuthStore((s) => s.session?.user.name);
   const profile = useProfile();
   const zones = useDeliveryZones();
@@ -51,7 +51,7 @@ export const CheckoutSummary = ({
 
   return (
     <div className="relative mx-auto w-full max-w-105 py-2">
-      <button type="button" onClick={onBack} aria-label="Volver a los datos de envío y pago" title="Volver al paso anterior" className="mb-5 inline-flex size-11 items-center justify-center rounded-full text-[#00733d] hover:bg-[#e6fdef] focus-visible:outline-2 focus-visible:outline-offset-2 lg:absolute lg:top-0 lg:right-full lg:mr-6 lg:mb-0">
+      <button type="button" onClick={onBack} disabled={createOrder.isPending} aria-label="Volver a los datos de envío y pago" title="Volver al paso anterior" className="mb-5 inline-flex size-11 items-center justify-center rounded-full text-[#00733d] hover:bg-[#e6fdef] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 lg:absolute lg:top-0 lg:right-full lg:mr-6 lg:mb-0">
         <ArrowLeft aria-hidden="true" className="size-6" />
       </button>
       <section className="rounded-[10px] border border-[#E6E6E6] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
@@ -69,7 +69,7 @@ export const CheckoutSummary = ({
             <Leaf className="size-6" fill="currentColor" aria-hidden="true" />
           </span>
         </div>
-        <p className="mt-2 text-xs text-[#545454]">Estimación orientativa según la distancia promedio del barrio de entrega. Puede variar al confirmar el pedido.</p>
+        <p className="mt-2 text-xs text-[#545454]">Estimación orientativa. El ahorro definitivo se calcula al confirmar el pedido.</p>
       </section>
 
       <ul className="mt-6 divide-y divide-[#E6E6E6] border-b border-[#E6E6E6]">
@@ -155,30 +155,32 @@ export const CheckoutSummary = ({
           <span className="text-[#1B1B1B]">
             {direccion}
           </span>
-          <span className="font-semibold text-[#2C2C2A]">Celular</span>
-          <span className="text-[#1B1B1B]">
-            {celular}
-          </span>
         </div>
       </section>
 
-      <div className="mt-8 flex items-center justify-center gap-5 pb-4">
+      <p className="mt-4 text-xs text-[#545454]">Entrega en bicicleta. Confirmar el pedido no realiza un cobro.</p>
+      {createOrder.isError && <p role="alert" className="mt-4 text-sm text-destructive">{createOrder.error.message}</p>}
+      <div className="mt-8 flex items-center justify-center gap-5 pb-4" aria-busy={createOrder.isPending}>
         <Button
           type="button"
           size="sm"
-          onClick={() => onPay?.({
-            paidAt: new Date().toISOString(),
-            items,
-            address: direccion,
-            phone: celular,
-            zoneName: destinationZone?.name ?? "",
-            customerName: profile.data?.name ?? sessionName ?? "",
-            paymentLabel,
-          })}
-          disabled={items.length === 0}
+          onClick={() => {
+            if (createOrder.isPending) return;
+            createOrder.mutate({
+              destinationZoneId,
+              deliveryAddress: direccion,
+              items,
+            }, {
+              onSuccess: (order) => {
+                clearCart();
+                onPay(order);
+              },
+            });
+          }}
+          disabled={items.length === 0 || createOrder.isPending}
           className="min-w-24 bg-[#009951]! text-[#FFFFFF]!"
         >
-          Ir a pagar
+          {createOrder.isPending ? "Confirmando…" : "Confirmar pedido"}
         </Button>
       </div>
     </div>

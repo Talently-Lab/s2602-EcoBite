@@ -45,6 +45,23 @@ cd api-portal
 pnpm lint
 ```
 
+#### Verify frontend account integrations
+
+From the repository root:
+
+```bash
+pnpm --filter frontend lint
+pnpm --filter frontend build
+pnpm --filter frontend exec node check-account.mjs
+```
+
+The assert-based self-check uses the installed Vite loader with a fixed test API
+URL and mocked fetch responses. It checks customer, restaurant, and admin
+contracts, request bodies, pagination, session errors, and rendered access
+restrictions. It reads no `.env` files, creates no real records, and requires no
+database or credentials. It does not replace browser interaction or live API
+verification; frontend checks are not currently part of CI.
+
 #### Fix Auto-fixable Issues
 ```bash
 pnpm lint --fix
