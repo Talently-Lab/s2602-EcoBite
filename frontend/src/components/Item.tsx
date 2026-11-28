@@ -5,6 +5,7 @@ import { useCartStore } from "@/context/cart-store";
 import type { RestaurantProduct } from "@/types/restaurant";
 
 type ItemProps = RestaurantProduct & {
+  restaurantId: string;
   restaurantName: string;
   description?: string;
   imageSrc?: string;
@@ -25,6 +26,7 @@ export const Item = ({ ...product }: ItemProps) => {
     if (!product.available) return;
     addItem({
       productId: product.id,
+      restaurantId: product.restaurantId,
       restaurantName: product.restaurantName,
       name: product.name,
       price: product.price,

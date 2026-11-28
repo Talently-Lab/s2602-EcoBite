@@ -82,7 +82,7 @@ export default function Checkout() {
           metodoPago={metodoPago}
           destinationZoneId={destinationZoneId}
           onBack={() => setShowSummary(false)}
-          onPay={(receipt) => navigate("/voucher/1", { state: receipt })}
+          onPay={(order) => navigate(`/voucher/${order.id}`, { state: order, replace: true })}
         />
       </MainLayout>
     );
