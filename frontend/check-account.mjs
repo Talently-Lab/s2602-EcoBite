@@ -120,7 +120,12 @@ try {
     return markup;
   }
   const key = (...parts) => ['account', 'test-token', ...parts];
-  assert.match(await renderPage('Profile', '/profile', '/profile', 'CLIENTE', [[['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]]]), /Guardar perfil/);
+  const profilePage = await renderPage('Profile', '/profile', '/profile', 'CLIENTE', [[['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]]]);
+  assert.match(profilePage, /Guardar perfil/);
+  assert.match(profilePage, /Tu cuenta/);
+  assert.match(profilePage, /Tus datos de entrega/);
+  assert.match(profilePage, /cliente@example.test/);
+  assert.doesNotMatch(profilePage, /Mis pedidos|Mi impacto|Mi solicitud|Actualizar datos|aria-label="Mi cuenta"/);
   for (const file of ['src/router.tsx', 'src/components/Navbar.tsx', 'src/components/AccountPage.tsx', 'src/components/Footer.tsx']) {
     const source = await readFile(new URL(file, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /["']\/(?:orders(?:\/:id)?|my-impact|restaurant-request)["']/);
