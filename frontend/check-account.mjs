@@ -1,6 +1,7 @@
 // Self-check with the installed Vite loader; no database, network requests or credentials.
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
@@ -119,15 +120,15 @@ try {
     return markup;
   }
   const key = (...parts) => ['account', 'test-token', ...parts];
-  assert.match(await renderPage('Orders', '/orders', '/orders', 'CLIENTE', [[key('orders', 1), { data: [order], pagination }]]), /Ver pedido/);
-  assert.match(await renderPage('OrderDetail', `/orders/${id}`, '/orders/:id', 'CLIENTE', [[key('order', id), order]]), /Corrientes 1234/);
-  assert.match(await renderPage('MyImpact', '/my-impact', '/my-impact', 'CLIENTE', [[key('impact'), impact]]), /pedidos completados/);
   assert.match(await renderPage('Profile', '/profile', '/profile', 'CLIENTE', [[['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]]]), /Guardar perfil/);
-  assert.match(await renderPage('RestaurantRequest', '/restaurant-request', '/restaurant-request', 'CLIENTE', [[key('own-request'), null], [['zones'], [{ ...zone, comuna: 1, distanceKm: 1 }]], [['restaurant-categories'], categories]]), /Enviar solicitud/);
+  for (const file of ['src/router.tsx', 'src/components/Navbar.tsx', 'src/components/AccountPage.tsx', 'src/components/Footer.tsx']) {
+    const source = await readFile(new URL(file, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /["']\/(?:orders(?:\/:id)?|my-impact|restaurant-request)["']/);
+  }
   const denied = await renderPage('RestaurantPanel', '/restaurant', '/restaurant', 'CLIENTE');
   assert.match(denied, /no tiene acceso/); assert.doesNotMatch(denied, /RESTO_PRIVADO|Crear producto/);
   assert.match(await renderPage('Admin', '/admin', '/admin', 'CLIENTE'), /no tiene acceso/);
-  assert.match(await renderPage('Orders', '/orders', '/orders', null), /Iniciar sesión/);
+  assert.match(await renderPage('Profile', '/profile', '/profile', null), /Iniciar sesión/);
   const inactive = await renderPage('RestaurantPanel', '/restaurant', '/restaurant', 'RESTAURANTE_ADMIN', [[key('restaurant'), { ...ownRestaurant, active: false }]]);
   assert.match(inactive, /Restaurante inactivo/); assert.doesNotMatch(inactive, /Crear producto/);
   assert.match(await renderPage('RestaurantPanel', '/restaurant', '/restaurant', 'RESTAURANTE_ADMIN', [[key('restaurant'), ownRestaurant], [key('restaurant-orders', 1), { data: [restaurantOrder], pagination }], [key('products', 1), { data: [product], pagination }], [['packagings'], [packaging]]]), /Crear producto/);

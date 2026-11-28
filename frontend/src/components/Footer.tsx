@@ -7,8 +7,6 @@ type FooterLink = {
 
 const productos: FooterLink[] = [
   { label: "Restaurantes", href: "/catalog" },
-  { label: "Mis pedidos", href: "/orders" },
-  { label: "Mi impacto", href: "/my-impact" },
   { label: "Opciones sustentables", href: "/catalog" },
 ];
 
@@ -36,7 +34,6 @@ const compania: FooterLink[] = [
 const soluciones: FooterLink[] = [
   { label: "Envases" },
   { label: "Envíos" },
-  { label: "Impacto", href: "/my-impact" },
   { label: "Alianzas" },
 ];
 

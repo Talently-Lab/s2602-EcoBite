@@ -7,10 +7,7 @@ const CATALOG_DESCRIPTION = "Descubrí restaurantes sustentables en CABA, explor
 const PRIVATE_TITLES: Record<string, string> = {
   "/cart": "Carrito de compras",
   "/checkout": "Entrega y pago",
-  "/orders": "Mis pedidos",
-  "/my-impact": "Mi impacto ambiental",
   "/profile": "Mi perfil",
-  "/restaurant-request": "Mi solicitud de restaurante",
   "/restaurant": "Mi restaurante",
   "/admin": "Administración",
 };
@@ -20,7 +17,7 @@ export function RouteMetadata() {
   const detail = useMatch("/catalog/:id");
   const { restaurant, error } = useRestaurantById(detail?.params.id ?? "");
   const path = pathname.replace(/\/+$/, "") || "/catalog";
-  let title = `${PRIVATE_TITLES[path] ?? (path.startsWith("/voucher/") ? "Confirmación del pedido" : path.startsWith("/orders/") ? "Detalle del pedido" : path.startsWith("/admin/restaurant-requests/") ? "Revisar solicitud" : "Página no encontrada")} | EcoBite`;
+  let title = `${PRIVATE_TITLES[path] ?? (path.startsWith("/voucher/") ? "Confirmación del pedido" : path.startsWith("/admin/restaurant-requests/") ? "Revisar solicitud" : "Página no encontrada")} | EcoBite`;
   let description = "Gestioná tu cuenta y tus pedidos en EcoBite.";
   let indexable = false;
 
