@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const voucherSchema = z.object({
+  co2SavedKg: z.number().finite().nonnegative(),
   items: z.array(z.object({
     productId: z.string().min(1),
     restaurantName: z.string().optional(),
@@ -9,7 +10,6 @@ export const voucherSchema = z.object({
     quantity: z.number().int().positive(),
   })).min(1),
   address: z.string().trim().min(1),
-  phone: z.string().min(1),
   zoneName: z.string(),
   customerName: z.string(),
   paymentLabel: z.string().min(1),

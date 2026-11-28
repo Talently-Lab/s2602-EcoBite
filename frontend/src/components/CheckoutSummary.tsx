@@ -23,7 +23,6 @@ const formatPrice = (amount: number) =>
 
 type CheckoutSummaryProps = {
   direccion: string;
-  celular: string;
   metodoPago?: string | null;
   destinationZoneId: string;
   onBack: () => void;
@@ -32,7 +31,6 @@ type CheckoutSummaryProps = {
 
 export const CheckoutSummary = ({
   direccion,
-  celular,
   metodoPago,
   destinationZoneId,
   onBack,
@@ -69,7 +67,6 @@ export const CheckoutSummary = ({
             <Leaf className="size-6" fill="currentColor" aria-hidden="true" />
           </span>
         </div>
-        <p className="mt-2 text-xs text-[#545454]">Estimación orientativa según la distancia promedio del barrio de entrega. Puede variar al confirmar el pedido.</p>
       </section>
 
       <ul className="mt-6 divide-y divide-[#E6E6E6] border-b border-[#E6E6E6]">
@@ -155,10 +152,6 @@ export const CheckoutSummary = ({
           <span className="text-[#1B1B1B]">
             {direccion}
           </span>
-          <span className="font-semibold text-[#2C2C2A]">Celular</span>
-          <span className="text-[#1B1B1B]">
-            {celular}
-          </span>
         </div>
       </section>
 
@@ -166,16 +159,19 @@ export const CheckoutSummary = ({
         <Button
           type="button"
           size="sm"
-          onClick={() => onPay?.({
-            paidAt: new Date().toISOString(),
-            items,
-            address: direccion,
-            phone: celular,
-            zoneName: destinationZone?.name ?? "",
-            customerName: profile.data?.name ?? sessionName ?? "",
-            paymentLabel,
-          })}
-          disabled={items.length === 0}
+          onClick={() => {
+            if (co2SavedKg === undefined) return;
+            onPay?.({
+              co2SavedKg,
+              paidAt: new Date().toISOString(),
+              items,
+              address: direccion,
+              zoneName: destinationZone?.name ?? "",
+              customerName: profile.data?.name ?? sessionName ?? "",
+              paymentLabel,
+            });
+          }}
+          disabled={items.length === 0 || co2SavedKg === undefined}
           className="min-w-24 bg-[#009951]! text-[#FFFFFF]!"
         >
           Ir a pagar

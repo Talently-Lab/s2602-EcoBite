@@ -8,7 +8,6 @@ import { MainLayout } from "@/pages/layout/MainLayout";
 import { Link, useNavigate } from "react-router-dom";
 import { useProfile } from "@/hooks/useAuth";
 import { useDeliveryZones } from "@/hooks/useCheckout";
-import { ARGENTINA_MOBILE } from "@/lib/checkout-phone";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const PAYMENT_METHODS = [
@@ -67,18 +66,12 @@ export default function Checkout() {
   const destinationZoneId = editedZoneId ?? profile.data?.habitualZone?.id ?? "";
   const [editedAddress, setEditedAddress] = useState<string>();
   const direccion = editedAddress ?? profile.data?.address ?? "";
-  const phoneCode = "+54";
-  const [celular, setCelular] = useState("");
-  const [phoneTouched, setPhoneTouched] = useState(false);
   const [metodoPago, setMetodoPago] = useState<PaymentMethod | null>(null);
   const [showSummary, setShowSummary] = useState(false);
-  const phoneRules = ARGENTINA_MOBILE;
-  const phoneValid = new RegExp(`^(?:${phoneRules.pattern})$`).test(celular);
   const canContinue = Boolean(
     direccion.trim() && direccion.length <= 200 &&
     zones.data?.some((zone) => zone.id === destinationZoneId) &&
-    /^\+[1-9][0-9]{0,2}$/.test(phoneCode) &&
-    phoneValid && metodoPago
+    metodoPago
   );
 
   if (showSummary) {
@@ -86,7 +79,6 @@ export default function Checkout() {
       <MainLayout>
         <CheckoutSummary
           direccion={direccion}
-          celular={`${phoneCode} ${celular}`}
           metodoPago={metodoPago}
           destinationZoneId={destinationZoneId}
           onBack={() => setShowSummary(false)}
@@ -153,39 +145,6 @@ export default function Checkout() {
               {zones.isError && <button type="button" onClick={() => zones.refetch()} className="min-h-11 text-sm font-semibold text-[#00733d] underline">Reintentar</button>}
             </div>
 
-            <label
-              htmlFor="checkout-phone"
-              className="mt-5 block text-xs font-semibold text-[#000000]"
-            >
-              Celular
-            </label>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-              <span className="flex h-10 shrink-0 items-center rounded-md border border-[#B5B5B5] bg-white px-3 text-sm text-[#2C2C2A]" aria-label="País del celular: Argentina, código +54">Argentina (+54)</span>
-              <Input
-                id="checkout-phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                placeholder="Número sin código de país"
-                value={celular}
-                required
-                pattern={phoneRules.pattern}
-                maxLength={phoneRules.maxLength}
-                title={phoneRules.help}
-                aria-invalid={phoneTouched && !phoneValid ? true : undefined}
-                aria-describedby={phoneTouched && !phoneValid ? "checkout-phone-help checkout-phone-error" : "checkout-phone-help"}
-                onBlur={() => setPhoneTouched(true)}
-                onInvalid={() => setPhoneTouched(true)}
-                onChange={(event) => setCelular(event.target.value.replace(/\D/g, ""))}
-                className="h-10 min-w-40 flex-1"
-              />
-            </div>
-            <p id="checkout-phone-help" className="mt-1 text-xs text-[#545454]">{phoneRules.help}</p>
-            {phoneTouched && !phoneValid && (
-              <p id="checkout-phone-error" role="alert" className="mt-1 text-xs text-destructive">
-                El celular debe tener 11 dígitos y empezar con 9. Por ejemplo: 91123456789, sin el +54.
-              </p>
-            )}
           </section>
 
           <section aria-labelledby="medio-pago" className="mt-9">
