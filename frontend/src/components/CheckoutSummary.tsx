@@ -37,6 +37,7 @@ export const CheckoutSummary = ({
   onPay,
 }: CheckoutSummaryProps) => {
   const items = useCartStore((s) => s.items);
+  const restaurantNames = [...new Set(items.map((item) => item.restaurantName))].join(", ");
   const clearCart = useCartStore((s) => s.clear);
   const createOrder = useCreateOrder();
   const sessionName = useAuthStore((s) => s.session?.user.name);
@@ -72,7 +73,12 @@ export const CheckoutSummary = ({
         <p className="mt-2 text-xs text-[#545454]">Estimación orientativa. El ahorro definitivo se calcula al confirmar el pedido.</p>
       </section>
 
-      <ul className="mt-6 divide-y divide-[#E6E6E6] border-b border-[#E6E6E6]">
+      <dl className="mt-6 text-[11px] text-[#2C2C2A]">
+        <dt className="text-sm font-bold text-[#000000]">Restaurante</dt>
+        <dd className="mt-2 break-words">{restaurantNames || "No disponible"}</dd>
+      </dl>
+
+      <ul className="mt-2 divide-y divide-[#E6E6E6] border-b border-[#E6E6E6]">
         {items.map((item) => (
           <li key={item.productId} className="flex items-center gap-3 py-3">
             <img
