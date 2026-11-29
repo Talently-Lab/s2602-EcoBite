@@ -33,7 +33,7 @@ export const PasswordField = ({
           autoComplete={autoComplete}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
-          className={cn("h-10 border-[#00733D]/50 bg-[#FFFFFF] pr-10", className)}
+          className={cn("h-10 border-[#00733D]/50 bg-[#FFFFFF] pr-10 max-sm:pr-14!", className)}
           {...inputProps}
         />
         <button
@@ -41,7 +41,7 @@ export const PasswordField = ({
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
           className={cn(
-            "absolute inset-y-0 right-3 flex cursor-pointer items-center transition-colors",
+            "absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:right-3 sm:w-auto",
             error ? "text-destructive" : "text-[#00733D]",
           )}
         >

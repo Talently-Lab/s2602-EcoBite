@@ -48,19 +48,19 @@ export const LoginForm = ({ onSwitchToRegister }: props) => {
   };
 
   return (
-    <section className="relative flex min-h-[740px] w-full flex-col rounded-lg border border-[#00733D]/50 bg-white px-6 pt-16 pb-16 shadow-[0_0_48px_0_#00000008] sm:px-[77px] sm:pt-25 sm:pb-26">
-      <Link to="/home" aria-label="Volver al inicio" className="mb-4 w-fit rounded-sm text-[#008647] focus-visible:outline-2 focus-visible:outline-offset-4 sm:absolute sm:top-[60px] sm:left-6 sm:mb-0">
+    <section className="relative flex w-full flex-col rounded-lg border border-[#00733D]/50 bg-white px-5 py-5 shadow-[0_0_48px_0_#00000008] sm:min-h-[740px] sm:px-[77px] sm:pt-25 sm:pb-26">
+      <Link to="/home" aria-label="Volver al inicio" className="mb-2 inline-flex size-11 items-center justify-center rounded-sm text-[#008647] focus-visible:outline-2 focus-visible:outline-offset-4 sm:absolute sm:top-[60px] sm:left-6 sm:mb-0 sm:size-auto">
         <ChevronsLeft aria-hidden="true" className="size-6" />
       </Link>
-      <p className="text-[26px] leading-8 text-[#00733D]">¿Ya tenés cuenta?</p>
-      <h1 className="mt-4 text-[32px] font-bold leading-[48px] tracking-tight text-black sm:text-[40px]">
+      <p className="text-xl leading-8 text-[#00733D] sm:text-[26px]">¿Ya tenés cuenta?</p>
+      <h1 className="mt-1 text-[32px] font-bold leading-[48px] tracking-tight text-black sm:mt-4 sm:text-[40px]">
         Iniciá sesión
       </h1>
       <p className="text-sm font-bold leading-[17px] text-[#026129]">
         Comé rico. Elegí mejor.
       </p>
       <form
-        className="mt-12 flex flex-col gap-5 [&_label]:text-sm [&_input:not([type=checkbox])]:h-[50px] [&_input:not([type=checkbox])]:rounded-md [&_input:not([type=checkbox])]:px-5"
+        className="mt-6 flex flex-col gap-5 sm:mt-12 max-sm:[&_input]:scroll-mt-28 max-sm:[&_input]:scroll-mb-24 max-sm:[&_input]:text-base max-sm:[&_input]:placeholder:text-sm [&_label]:text-sm [&_input:not([type=checkbox])]:h-[50px] [&_input:not([type=checkbox])]:rounded-md [&_input:not([type=checkbox])]:px-5"
         onSubmit={handleSubmit(onSubmit)}
         noValidate
       >
@@ -77,6 +77,8 @@ export const LoginForm = ({ onSwitchToRegister }: props) => {
             id="login-username"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
             placeholder="tunombre@ejemplo.com"
             aria-invalid={errors.email ? true : undefined}
             className="h-10 border-[#00733D]/50 bg-[#FFFFFF]"
@@ -97,10 +99,10 @@ export const LoginForm = ({ onSwitchToRegister }: props) => {
           {...register("password")}
         />
 
-        <div className="mt-3 mb-10 flex flex-wrap items-center justify-between gap-3 text-[13px]">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 text-[13px] sm:mt-3 sm:mb-10 sm:gap-3">
           <label
             htmlFor="login-remembered"
-            className="flex cursor-pointer items-center gap-4 text-[13px]! font-normal text-[#000000]"
+            className="flex min-h-11 cursor-pointer items-center gap-3 text-[13px]! font-normal text-[#000000] sm:min-h-0 sm:gap-4"
           >
             <input
               id="login-remembered"
@@ -108,13 +110,13 @@ export const LoginForm = ({ onSwitchToRegister }: props) => {
               type="checkbox"
               checked={remembered}
               onChange={(e) => setRemembered(e.target.checked)}
-              className="size-3 shrink-0 cursor-pointer appearance-none rounded-none border border-[#00733D]/50 bg-[#FFFFFF] bg-center bg-no-repeat transition-colors hover:border-[#009951] focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:outline-none checked:border-[#009951] checked:bg-[#009951] checked:bg-size-[70%] checked:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%22http:%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22%2F%3E%3C%2Fsvg%3E)]"
+              className="size-4 shrink-0 cursor-pointer sm:size-3 appearance-none rounded-none border border-[#00733D]/50 bg-[#FFFFFF] bg-center bg-no-repeat transition-colors hover:border-[#009951] focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:outline-none checked:border-[#009951] checked:bg-[#009951] checked:bg-size-[70%] checked:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%22http:%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22%2F%3E%3C%2Fsvg%3E)]"
             />
             Recordarme
           </label>
           <button
             type="button"
-            className="cursor-pointer font-medium text-[#4D4D4D]"
+            className="min-h-11 cursor-pointer font-medium text-[#4D4D4D] sm:min-h-0"
           >
             ¿Olvidaste tu contraseña?
           </button>
@@ -123,18 +125,18 @@ export const LoginForm = ({ onSwitchToRegister }: props) => {
         <Button
           type="submit"
           disabled={login.isPending}
-          className="h-9 w-full rounded-lg bg-[#009951]! text-sm font-bold text-white!"
+          className="h-12 w-full rounded-lg bg-[#009951]! text-sm font-bold text-white! sm:h-9"
         >
           {login.isPending ? "Iniciando sesión…" : "Iniciá sesión"}
         </Button>
       </form>
 
-      <p className="mt-3 text-center text-sm font-bold text-[#808080]">
+      <p className="mt-3 text-center text-sm font-bold text-[#545454] sm:text-[#808080]">
         ¿Todavía no tenés cuenta?{" "}
         <button
           type="button"
           onClick={onSwitchToRegister}
-          className="cursor-pointer font-bold text-[#808080] underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 cursor-pointer items-center font-bold text-[#00733D] underline-offset-4 hover:underline sm:inline sm:min-h-0 sm:text-[#808080]"
         >
           Creá la tuya.
         </button>

@@ -29,8 +29,8 @@ const Auth = () => {
 
   return (
     <MainLayout>
-      <section className="flex items-center justify-center bg-white px-4 py-10 text-foreground">
-        <div className="grid w-full max-w-[1200px] items-start gap-6 lg:grid-cols-[minmax(0,486fr)_minmax(0,688fr)]">
+      <section className="flex items-center justify-center bg-white px-0 py-2 text-foreground sm:px-4 sm:py-10">
+        <div className="grid w-full max-w-[1200px] items-start gap-6 max-sm:max-w-md lg:grid-cols-[minmax(0,486fr)_minmax(0,688fr)]">
           {mode === "login" ? (
             <LoginForm onSwitchToRegister={() => setMode("register")} />
           ) : (
@@ -38,7 +38,7 @@ const Auth = () => {
           )}
 
           {/* Panel visual */}
-          <section className={cn("flex w-full flex-col items-center", mode === "register" && "lg:pt-1")}>
+          <section className={cn("hidden w-full flex-col items-center sm:flex", mode === "register" && "lg:pt-1")}>
             <img
               src={visual.src}
               alt={visual.alt}
